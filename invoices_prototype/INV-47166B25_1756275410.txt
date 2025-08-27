@@ -1,0 +1,11 @@
+Invoice: INV-47166B25
+Date: 2025-08-27
+Buyer: Gamma Industries
+
+Items:
+
+Subtotal: £0.00
+Total: £0.00
+
+Original prompt:
+Invoice for 12 widgets x 2 at £15, client: Gamma Industries, notes: delivery in 14 days.
