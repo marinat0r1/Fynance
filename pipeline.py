@@ -2,6 +2,7 @@
 from parser_gpt import parse_prompt
 from generator import generate_offer_struct
 from offer_schema import OfferSchema
+from render_offer import render_offer_docx
 from datetime import datetime
 from pathlib import Path
 import platform, os, json
@@ -26,9 +27,14 @@ def process_prompt(prompt: str, conn=None):
     data: OfferSchema = generate_offer_struct(parsed)
 
     base = f"offer_{int(datetime.utcnow().timestamp())}"
-    json_path = DESKTOP_PATH / f"{base}.json"
 
+    # Save JSON
+    json_path = DESKTOP_PATH / f"{base}.json"
     with open(json_path, "w", encoding="utf-8") as f:
         f.write(data.to_json())
 
-    return data, str(json_path)
+    # Save DOCX
+    docx_path = DESKTOP_PATH / f"{base}.docx"
+    render_offer_docx(data, str(docx_path))
+
+    return data, str(json_path), str(docx_path)
