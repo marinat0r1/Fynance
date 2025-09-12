@@ -1,26 +1,26 @@
 # parser_gpt.py
-import os
-import json
+import os, json
 from openai import OpenAI
 
-# Initialize OpenAI client
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+openai_model = "gpt-5-nano-2025-08-07"
 
 
 def parse_prompt(prompt: str) -> dict:
     """
-    Uses GPT to parse a natural language prompt into structured invoice data.
-    Falls back to regex parser if GPT fails.
+    Use GPT to parse a natural language offer request into structured data.
     """
     system_msg = {
         "role": "system",
         "content": (
-            "You are an expert invoice generator. "
-            "Extract buyer, document type (Invoice/Offer), items, quantity, unit price, "
-            "currency, and notes from the user's prompt. "
-            "Return JSON in the following format:\n"
-            "{'doc_type': 'Invoice', 'buyer': 'Name', 'currency': '$', "
-            "'items':[{'name':'item','qty':1,'unit_price':1.0,'total':1.0}], 'notes': ''}"
+            "You are an expert proposal writer. Extract the following fields from the prompt "
+            "and return JSON:\n"
+            "{'client_name': '', 'client_address': '', 'provider_name': '', 'proposal_date': '', "
+            "'subject': '', 'greeting': '', 'introduction': '', "
+            "'scope_of_services':[{'category':'','details':[]}], "
+            "'inclusions':[], "
+            "'pricing':[{'name':'','start_date':'','price':0.0,'notes':''}], "
+            "'legal_notes':'', 'closing':'', 'signature':'', 'validity':''}"
         ),
     }
 
@@ -28,14 +28,10 @@ def parse_prompt(prompt: str) -> dict:
 
     try:
         resp = client.chat.completions.create(
-            model="gpt-3.5-turbo", messages=[system_msg, user_msg], temperature=0
+            model=openai_model, messages=[system_msg, user_msg], temperature=1
         )
         text = resp.choices[0].message.content.strip()
-        data = json.loads(text)
+        return json.loads(text)
     except Exception as e:
-        print("⚠ GPT parse failed, falling back to regex parser:", e)
-        from parser import parse_prompt as regex_parser
-
-        data = regex_parser(prompt)
-
-    return data
+        print("⚠ GPT parse failed:", e)
+        return {}
